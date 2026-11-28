@@ -9,6 +9,8 @@
 //   GET /api/pages/match/comments?seriesId=&matchId=&sortDirection=DESC
 //   GET /rss/news                               -> ESPNcricinfo news RSS
 //   GET /rss/live                               -> ESPNcricinfo live-scores RSS (fallback)
+//   GET /espn/<path>                            -> ESPN cricket API (same ESPNcricinfo data), for phones
+//                                                  whose network blocks ESPN directly
 //
 // /api/* first tries ESPNcricinfo's JSON API. If that is refused, it loads the matching
 // espncricinfo.com page and returns the JSON data embedded in it (__NEXT_DATA__).
@@ -57,6 +59,16 @@ export default {
           const r = await fetch(src, { headers: { "User-Agent": UA, "Accept": "application/rss+xml,text/xml,*/*" } });
           if (!r.ok) throw new Error("Feed HTTP " + r.status);
           return new Response(await r.text(), { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+        }, cors);
+      }
+
+      if (url.pathname.startsWith("/espn/")) {
+        const target = "https://site.web.api.espn.com/apis/" + url.pathname.slice(6) + url.search;
+        if (!/^https:\/\/site\.web\.api\.espn\.com\/apis\/(v2\/scoreboard\/header|site\/v2\/sports\/cricket\/)/.test(target)) return json({ error: "Not allowed" }, 403, cors);
+        return await cached(ctx, "espn:" + target, 10, async () => {
+          const r = await fetch(target, { headers: { "User-Agent": UA, "Accept": "application/json" } });
+          if (!r.ok) throw new Error("ESPN HTTP " + r.status);
+          return new Response(await r.text(), { headers: { "Content-Type": "application/json; charset=utf-8" } });
         }, cors);
       }
 

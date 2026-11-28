@@ -156,7 +156,7 @@ table.t td b{font-weight:700}
 
 <script>
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = {
@@ -169,11 +169,18 @@ const saveCfg = () => store.set("cfg", cfg);
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
 
 /* ---------------- data access ---------------- */
+// every request gives up after a few seconds instead of leaving the app spinning
+async function fetchT(u, opt = {}, ms = 9000) {
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+  try { return await fetch(u, { ...opt, signal: ac.signal }); }
+  catch (e) { throw new Error(e.name === "AbortError" ? "No answer within " + Math.round(ms / 1000) + "s" : (e.message || "Network error")); }
+  finally { clearTimeout(t); }
+}
 async function relayFetch(path, params = {}) {
   if (!cfg.relay) throw new Error("NO_RELAY");
   const u = new URL(cfg.relay.replace(/\/+$/, "") + path);
   for (const [k, v] of Object.entries(params)) if (v != null) u.searchParams.set(k, v);
-  const r = await fetch(u, { headers: cfg.key ? { "x-relay-key": cfg.key } : {}, cache: "no-store" });
+  const r = await fetchT(u, { headers: cfg.key ? { "x-relay-key": cfg.key } : {}, cache: "no-store" }, 12000);
   if (!r.ok) { let m = "HTTP " + r.status; try { m = (await r.json()).error || m; } catch {} throw new Error(m); }
   return r;
 }
@@ -251,7 +258,19 @@ let lastSource = "";
 /* ESPN's public sports API carries ESPNcricinfo's data (same match IDs) and allows
    direct calls from the phone, so no relay is needed for scores. */
 const ESPN = "https://site.web.api.espn.com/apis";
-async function getJSON(u) { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+async function getJSON(u, ms = 9000, headers = {}) { const r = await fetchT(u, { cache: "no-store", headers }, ms); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+let espnRoute = store.get("espnRoute", "direct");
+async function espn(path) {
+  const direct = () => getJSON(ESPN + "/" + path, 7000);
+  const relay = () => { if (!cfg.relay) throw new Error("no relay"); return getJSON(cfg.relay.replace(/\/+$/, "") + "/espn/" + path, 12000, cfg.key ? { "x-relay-key": cfg.key } : {}); };
+  const tries = espnRoute === "relay" ? [["relay", relay], ["direct", direct]] : [["direct", direct], ["relay", relay]];
+  let err;
+  for (const [name, f] of tries) {
+    try { const j = await f(); if (name !== espnRoute) { espnRoute = name; store.set("espnRoute", name); } return j; }
+    catch (e) { err = e; }
+  }
+  throw err;
+}
 const stateOf = s => s === "in" ? "live" : s === "pre" ? "upcoming" : "recent";
 function splitScore(x) { x = String(x || "").trim(); const m = x.match(/^(.*?)\s*\(([^)]*)\)\s*$/); return m ? { score: m[1].trim(), info: m[2] } : { score: x, info: "" }; }
 function espnTeam(c, batId) {
@@ -276,7 +295,7 @@ function espnMatch(e, L) {
 async function getMatches() {
   if (cfg.demo) { lastSource = "demo"; return DEMO.matches.map(normMatch); }
   try {
-    const h = await getJSON(ESPN + "/v2/scoreboard/header?sport=cricket&lang=en&region=gb");
+    const h = await espn("v2/scoreboard/header?sport=cricket&lang=en&region=gb");
     const list = [];
     for (const L of h.sports?.[0]?.leagues || []) for (const e of L.events || []) list.push(espnMatch(e, L));
     if (!list.length) throw new Error("No matches right now");
@@ -313,8 +332,8 @@ const DIS = { c: "caught", b: "bowled", lbw: "lbw", st: "stumped", ro: "run out"
 const oversFromBalls = b => b == null ? "" : `${Math.floor(b / 6)}${b % 6 ? "." + (b % 6) : ""}`;
 const stripHtml = h => h ? new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html").body.textContent.trim() : "";
 async function espnDetail(seriesId, matchId) {
-  const base = `${ESPN}/site/v2/sports/cricket/${seriesId}`;
-  const sum = await getJSON(`${base}/summary?event=${matchId}`);
+  const base = `site/v2/sports/cricket/${seriesId}`;
+  const sum = await espn(`${base}/summary?event=${matchId}`);
   const comp = sum.header?.competitions?.[0] || {};
   const st = comp.status || {}; const state = stateOf(st.type?.state);
   const comps = comp.competitors || [];
@@ -325,7 +344,7 @@ async function espnDetail(seriesId, matchId) {
   // ball-by-ball: the newest two pages (25 balls each)
   let items = [];
   if (state !== "upcoming") {
-    const pageOf = p => getJSON(`${base}/playbyplay?event=${matchId}&page=${p}`).then(r => r.commentary || {}).catch(() => null);
+    const pageOf = p => espn(`${base}/playbyplay?event=${matchId}&page=${p}`).then(r => r.commentary || {}).catch(() => null);
     let last = Math.ceil((+comp.commentaryCount || 0) / 25);
     if (!last) { const first = await pageOf(1); last = first?.pageCount || 0; if (last <= 1 && first) items = first.items || []; }
     if (last >= 1 && !items.length) { const pages = await Promise.all([last, last - 1].filter(n => n >= 1).map(pageOf)); for (const pg of pages) if (pg) items.push(...(pg.items || [])); }
@@ -437,7 +456,7 @@ const V = $("#view");
 
 async function viewHome(quiet) {
   if (!quiet) V.innerHTML = `<div class="sec">Matches</div><div class="hscroll"><div class="skel" style="flex:0 0 84%"></div></div><div class="sec">Latest news</div><div class="skel"></div><div class="skel"></div>`;
-  const [list, news] = await Promise.all([getMatches(), getNews().catch(() => [])]);
+  const list = await getMatches();
   const ms = sortMatches(list);
   const featured = ms.filter(m => m.state !== "upcoming").slice(0, 10);
   const up = ms.filter(m => m.state === "upcoming").slice(0, 6);
@@ -445,8 +464,11 @@ async function viewHome(quiet) {
     `<div class="sec">Featured matches <a href="#matches">All</a></div>
      <div class="hscroll">${(featured.length ? featured : ms.slice(0, 8)).map(matchCard).join("") || `<div class="empty">No matches right now</div>`}</div>` +
     (up.length ? `<div class="sec">Upcoming</div><div class="hscroll">${up.map(matchCard).join("")}</div>` : "") +
-    `<div class="sec">Latest news <a href="#news">More</a></div>` +
-    (news.length ? news.slice(0, 6).map(newsItem).join("") : `<div class="empty">No news right now.</div>`) + ago();
+    `<div class="sec">Latest news <a href="#news">More</a></div><div id="homeNews"><div class="skel"></div></div>` + ago();
+  const cachedNews = store.get("cache.news", []);
+  const fill = n => { const el = $("#homeNews"); if (el) el.innerHTML = n.length ? n.slice(0, 6).map(newsItem).join("") : `<div class="empty">No news right now.</div>`; };
+  if (cachedNews.length) fill(cachedNews);
+  getNews().then(fill).catch(() => { if (!cachedNews.length) fill([]); });
 }
 
 let matchSeg = "live";
@@ -711,6 +733,8 @@ function viewMore() {
   <button class="btn" id="saveBtn">Save</button>
   <button class="btn ghost" id="testBtn">Test connection</button>
   <div class="note" id="testOut"></div>
+  <button class="btn ghost" id="diagBtn">Run diagnostics</button>
+  <div class="note" id="diagOut" style="white-space:pre-line"></div>
   <div class="sec">About</div>
   <div class="form"><div class="line">Crease ${VERSION} – ad-free live cricket. Scores, scorecards and ball-by-ball commentary come from ESPNcricinfo (via ESPN's sports data feed); news comes from the ESPNcricinfo news feed through your relay. Unofficial app for personal use.</div>
   <button class="line" id="clearBtn" style="width:100%;text-align:left;color:var(--live)">Clear saved data</button></div>`;
@@ -721,11 +745,30 @@ function viewMore() {
     try {
       const p = await (await relayFetch("/ping")).json();
       if (!p.ok) throw new Error("Relay gave an unexpected answer");
-      const h = await getJSON(ESPN + "/v2/scoreboard/header?sport=cricket&lang=en&region=gb");
+      const h = await espn("v2/scoreboard/header?sport=cricket&lang=en&region=gb");
       const n = (h.sports?.[0]?.leagues || []).reduce((a, l) => a + (l.events || []).length, 0);
       const news = await getNews().catch(() => []);
       out.textContent = `✅ Scores: ${n} matches found • News: ${news.length} stories`;
     } catch (e) { out.textContent = "❌ " + (e.message === "NO_RELAY" ? "Enter the relay URL first." : e.message); }
+  };
+  $("#diagBtn").onclick = async () => {
+    read(); const out = $("#diagOut"); out.textContent = "Running…";
+    const rb = cfg.relay.replace(/\/+$/, ""), hd = cfg.key ? { "x-relay-key": cfg.key } : {};
+    const tests = [
+      ["ESPN direct", () => fetchT(ESPN + "/v2/scoreboard/header?sport=cricket&lang=en&region=gb", { cache: "no-store" }, 8000)],
+      ["Relay ping", () => fetchT(rb + "/ping", { cache: "no-store" }, 8000)],
+      ["ESPN via relay", () => fetchT(rb + "/espn/v2/scoreboard/header?sport=cricket&lang=en&region=gb", { cache: "no-store", headers: hd }, 12000)],
+      ["News via relay", () => fetchT(rb + "/rss/news", { cache: "no-store", headers: hd }, 12000)],
+    ];
+    const lines = [];
+    for (const [name, f] of tests) {
+      const t0 = performance.now();
+      try { const r = await f(); lines.push(`${r.ok ? "✅" : "⚠️"} ${name}: HTTP ${r.status} in ${Math.round(performance.now() - t0)} ms`); }
+      catch (e) { lines.push(`❌ ${name}: ${e.message}`); }
+      out.textContent = lines.join("\n");
+    }
+    lines.push(`Using: ${espnRoute === "relay" ? "relay" : "direct"} • app ${VERSION}`);
+    out.textContent = lines.join("\n");
   };
   $("#clearBtn").onclick = () => { ["cache.matches", "cache.news"].forEach(k => localStorage.removeItem("crease." + k)); toast("Cleared"); };
 }
