@@ -156,7 +156,7 @@ table.t td b{font-weight:700}
 
 <script>
 "use strict";
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = {
@@ -331,6 +331,14 @@ function statMap(st) { const m = {}; for (const c of st?.categories || []) for (
 const DIS = { c: "caught", b: "bowled", lbw: "lbw", st: "stumped", ro: "run out", hw: "hit wicket", rtd: "retired", "c&b": "caught & bowled", obs: "obstructing the field" };
 const oversFromBalls = b => b == null ? "" : `${Math.floor(b / 6)}${b % 6 ? "." + (b % 6) : ""}`;
 const stripHtml = h => h ? new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html").body.textContent.trim() : "";
+function mapComment(c) {
+    const pt = String(c.playType?.description || "").toLowerCase();
+    return { id: c.id, inn: c.period, ov: c.over?.overs != null ? Number(c.over.overs).toFixed(1) : "", over: c.over?.number,
+      title: c.shortText || "", text: stripHtml(c.text), post: stripHtml(c.postText), pre: stripHtml(c.preText),
+      runs: c.scoreValue ?? 0, four: pt === "four", six: pt === "six", wkt: !!c.dismissal?.dismissal,
+      wd: pt.includes("wide") ? 1 : 0, nb: pt.includes("no ball") ? 1 : 0, lb: pt === "leg bye" ? 1 : 0, by: pt === "bye" ? 1 : 0,
+      dis: c.dismissal?.dismissal ? String(c.dismissal.text || "").replace(/\s+/g, " ").trim() : "", batId: c.dismissal?.batsman?.athlete?.id, raw: c };
+}
 async function espnDetail(seriesId, matchId) {
   const base = `site/v2/sports/cricket/${seriesId}`;
   const sum = await espn(`${base}/summary?event=${matchId}`);
@@ -342,22 +350,16 @@ async function espnDetail(seriesId, matchId) {
     teams: comps.map(c => espnTeam(c, state === "live" ? st.battingTeamId : null)), link: `https://www.espncricinfo.com/ci/engine/match/${matchId}.html` };
 
   // ball-by-ball: the newest two pages (25 balls each)
-  let items = [];
+  let items = [], lowest = 0;
   if (state !== "upcoming") {
     const pageOf = p => espn(`${base}/playbyplay?event=${matchId}&page=${p}`).then(r => r.commentary || {}).catch(() => null);
     let last = Math.ceil((+comp.commentaryCount || 0) / 25);
     if (!last) { const first = await pageOf(1); last = first?.pageCount || 0; if (last <= 1 && first) items = first.items || []; }
     if (last >= 1 && !items.length) { const pages = await Promise.all([last, last - 1].filter(n => n >= 1).map(pageOf)); for (const pg of pages) if (pg) items.push(...(pg.items || [])); }
+    lowest = last > 1 ? last - 1 : (last ? 1 : 0);
     items.sort((a, b) => (b.sequence || 0) - (a.sequence || 0));
   }
-  const comments = items.map(c => {
-    const pt = String(c.playType?.description || "").toLowerCase();
-    return { id: c.id, inn: c.period, ov: c.over?.overs != null ? Number(c.over.overs).toFixed(1) : "", over: c.over?.number,
-      title: c.shortText || "", text: stripHtml(c.text), post: stripHtml(c.postText), pre: stripHtml(c.preText),
-      runs: c.scoreValue ?? 0, four: pt === "four", six: pt === "six", wkt: !!c.dismissal?.dismissal,
-      wd: pt.includes("wide") ? 1 : 0, nb: pt.includes("no ball") ? 1 : 0, lb: pt === "leg bye" ? 1 : 0, by: pt === "bye" ? 1 : 0,
-      dis: c.dismissal?.dismissal ? String(c.dismissal.text || "").replace(/\s+/g, " ").trim() : "", batId: c.dismissal?.batsman?.athlete?.id, raw: c };
-  });
+  const comments = items.map(mapComment);
 
   // innings, built from each player's per-innings figures
   const innings = [];
@@ -408,7 +410,7 @@ async function espnDetail(seriesId, matchId) {
   const info = [["Match", match.title], ["Series", match.series], ["Format", match.format], ["Date", fmtStart(match.start)], ["Match days", note("matchdays")],
     ["Venue", match.ground], ["Toss", note("toss").replace(/\s+,/g, ",")], ["Hours of play", note("hoursofplay")], ["Player of the match", pom],
     ["Officials", (sum.gameInfo?.officials || []).map(o => o.displayName).filter(Boolean).join(", ")], ["Status", match.status]].filter(r => r[1]);
-  return { espn: true, match, innings, comments, current, info };
+  return { espn: true, match, innings, comments, current, info, comm: { base, matchId, lowest } };
 }
 
 /* ---------------- shared UI bits ---------------- */
@@ -571,6 +573,7 @@ async function viewMatch(seriesId, matchId, quiet) {
     V.innerHTML = (cached ? headBlock(cached) : "") + `<div style="height:10px"></div><div class="skel"></div><div class="skel"></div>`;
     setSubtabs([]);
   }
+  const prev = detail && detail.espn && detail.match && String(detail.match.id) === String(matchId) ? detail : null;
   try { detail = await getMatchDetail(seriesId, matchId); }
   catch (e) {
     V.innerHTML = (cached ? headBlock(cached) : "") + `<div class="empty">Couldn't load this match: ${esc(e.message)}</div>` +
@@ -585,6 +588,11 @@ async function viewMatch(seriesId, matchId, quiet) {
     detail.comments = normComments(detail.cm);
   }
   if (!detail.match) detail.match = cached;
+  if (quiet && prev && detail.espn && prev.comm && detail.comm && prev.comm.lowest < detail.comm.lowest) {
+    const have = new Set(detail.comments.map(c => c.id));
+    detail.comments = detail.comments.concat(prev.comments.filter(c => !have.has(c.id)));
+    detail.comm.lowest = prev.comm.lowest;
+  }
   detail.ids = { seriesId, matchId };
   const st = detail.match?.state || "recent";
   const tabs = [["live", st === "upcoming" ? "Preview" : "Live"], ["scorecard", "Scorecard"], ["comm", "Commentary"], ["info", "Info"]];
@@ -685,9 +693,11 @@ function scoreTab() {
     ${inn.parts?.length ? `<div class="box"><h4><span>Partnerships</span></h4>${inn.parts.map(p => `<div class="line" style="display:flex;justify-content:space-between;gap:8px"><span><span class="mut">${esc(p.wk)} wkt</span> ${esc(p.a)} ${esc(p.ar)} & ${esc(p.b)} ${esc(p.br)}</span><b>${esc(p.runs)} <span class="mut" style="font-weight:400">(${esc(p.overs)})</span></b></div>`).join("")}</div>` : ""}`;
 }
 function commList(cs) {
-  let h = "", lastOver = null;
+  let h = "", lastOver = null, lastInn = null;
   for (const c of cs) {
-    if (lastOver != null && c.over !== lastOver && c.over != null) h += `<div class="overend">End of over ${esc(c.over)}</div>`;
+    if (lastInn != null && c.inn != null && c.inn !== lastInn) h += `<div class="overend" style="background:var(--green);color:#fff">End of innings ${esc(c.inn)}</div>`;
+    else if (lastOver != null && c.over !== lastOver && c.over != null) h += `<div class="overend">End of over ${esc(c.over)}</div>`;
+    lastInn = c.inn;
     lastOver = c.over;
     const [l, k] = ballLabel(c);
     if (c.post) h += `<div class="overend" style="font-weight:400;white-space:pre-line">${esc(c.post)}</div>`;
@@ -698,7 +708,34 @@ function commList(cs) {
 }
 function commTab() {
   if (!detail.comments.length) return `<div class="empty">No commentary yet.</div>`;
-  return `<div class="box">${commList(detail.comments)}</div><div class="note">Shows the latest overs from ESPNcricinfo. Pull fresh balls with ↻ (auto-refreshes during live play).</div>`;
+  const more = detail.comm && detail.comm.lowest > 1;
+  return `<div class="box">${commList(detail.comments)}</div>` +
+    (more ? `<button class="btn ghost" onclick="loadEarlier(2, this)">Load earlier overs</button><button class="btn ghost" onclick="loadEarlier(9999, this)">Load the whole match</button>`
+          : `<div class="note">Start of the commentary.</div>`);
+}
+let loadingEarlier = false;
+async function loadEarlier(n, btn) {
+  if (loadingEarlier || !detail?.comm || detail.comm.lowest <= 1) return;
+  loadingEarlier = true;
+  const d = detail, c = d.comm, y = window.scrollY;
+  if (btn) btn.textContent = "Loading…";
+  try {
+    const pages = []; for (let p = c.lowest - 1; p >= 1 && pages.length < n; p--) pages.push(p);
+    const got = [];
+    for (let i = 0; i < pages.length; i += 4) {   // a few pages at a time
+      const res = await Promise.all(pages.slice(i, i + 4).map(p => espn(`${c.base}/playbyplay?event=${c.matchId}&page=${p}`).then(r => r.commentary?.items || []).catch(() => null)));
+      if (res.some(r => r === null)) throw new Error("Couldn't load some overs");
+      res.forEach(r => got.push(...r));
+      if (btn && pages.length > 4) btn.textContent = `Loading… ${Math.min(i + 4, pages.length)}/${pages.length}`;
+    }
+    if (detail !== d) return;
+    const have = new Set(d.comments.map(x => x.id));
+    const add = got.filter(x => !have.has(x.id)).sort((a, b) => (b.sequence || 0) - (a.sequence || 0)).map(mapComment);
+    d.comments = d.comments.concat(add);
+    c.lowest = pages[pages.length - 1];
+    renderDetail(); window.scrollTo(0, y);
+  } catch (e) { toast(e.message); if (btn) btn.textContent = "Try again"; }
+  finally { loadingEarlier = false; }
 }
 function infoTab() {
   if (detail.info) return `<div class="box"><h4><span>Match info</span></h4>${detail.info.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("") || `<div class="line mut">No details yet</div>`}</div>` +
