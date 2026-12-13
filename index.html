@@ -132,6 +132,80 @@ table.t td b{font-weight:700}
 .skel{height:110px;margin:0 12px 10px;border-radius:12px;background:linear-gradient(90deg,var(--card),var(--chip),var(--card));background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
 .upd{font-size:11px;color:var(--muted);text-align:center;padding:6px}
+
+/* ===== iOS glass theme ===== */
+:root{
+  --glass: rgba(255,255,255,.58); --glass-strong: rgba(255,255,255,.72); --glass-brd: rgba(255,255,255,.75);
+  --glass-shadow: 0 8px 28px rgba(10,60,40,.12), inset 0 1px 0 rgba(255,255,255,.9);
+  --line: rgba(20,40,30,.08); --chip: rgba(255,255,255,.45); --bg: #dfeee7;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --glass: rgba(30,36,34,.55); --glass-strong: rgba(34,40,38,.72); --glass-brd: rgba(255,255,255,.10);
+    --glass-shadow: 0 8px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); --line: rgba(255,255,255,.07); --chip: rgba(255,255,255,.08); --bg:#07110d; }
+}
+html,body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(40% 35% at 15% 10%, rgba(14,138,87,.55), transparent 70%),
+    radial-gradient(35% 30% at 90% 20%, rgba(0,160,170,.35), transparent 70%),
+    radial-gradient(45% 40% at 70% 85%, rgba(240,190,60,.30), transparent 70%),
+    radial-gradient(40% 40% at 10% 90%, rgba(30,110,200,.25), transparent 70%);
+  filter: blur(10px); animation: drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,-2%,0) scale(1.06)}}
+.glass,.mcard,.box,.news,.form,.mhead,.seg,.chips button,.skel,.banner,.btn.ghost,.navpill{
+  background:var(--glass)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid var(--glass-brd);box-shadow:var(--glass-shadow)}
+header.top{background:rgba(9,96,60,.8);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.18)}
+.mcard{border-radius:20px}
+.box{margin:12px;border-radius:18px;overflow:hidden}
+.mhead{margin:12px;border-radius:22px}
+.news{border-radius:18px}
+.form{margin:12px;border-radius:18px;overflow:hidden}
+.seg{border-radius:14px}
+.seg button.on{background:var(--glass-strong);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.chips button{color:var(--text)}
+.chips button.on{background:var(--green)!important;color:#fff;border-color:transparent}
+.skel{background:var(--glass)!important;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+table.t th{background:rgba(255,255,255,.25)}
+@media (prefers-color-scheme: dark){table.t th{background:rgba(255,255,255,.05)}}
+.com{background:transparent}
+.btn{border-radius:14px}
+.btn.ghost{color:var(--text)}
+/* floating glass tab bar */
+nav.tabs{left:12px;right:12px;bottom:calc(var(--bot) + 8px);border-radius:28px;padding:6px;border:1px solid var(--glass-brd);
+  background:var(--glass-strong);-webkit-backdrop-filter:blur(26px) saturate(200%);backdrop-filter:blur(26px) saturate(200%);box-shadow:0 12px 32px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.6)}
+nav.tabs button{border-radius:22px;padding:6px 0 5px;transition:background .25s, color .25s, transform .25s}
+nav.tabs button.on{background:rgba(14,138,87,.16);color:var(--green2)}
+nav.tabs button:active{transform:scale(.92)}
+main{padding-bottom:calc(var(--bot) + 96px)}
+.mcard{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.mcard:active{transform:scale(.97)}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;margin-right:6px;background:rgba(255,153,51,.9);color:#fff;vertical-align:1px}
+/* prev / next match strip */
+.mnav{display:flex;align-items:center;justify-content:space-between;margin:10px 12px -2px;gap:8px}
+.navpill{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:18px;font-size:13px;font-weight:600;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navpill[disabled]{opacity:.35}
+.mnav .pos{font-size:12px;color:var(--muted)}
+/* ===== motion ===== */
+@keyframes inR{from{opacity:0;transform:translateX(42%) rotateY(-14deg) scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-42%) rotateY(14deg) scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inZoom{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes inFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main{perspective:1200px}
+main.a-r>*{animation:inR .62s cubic-bezier(.22,1.25,.36,1) both}
+main.a-l>*{animation:inL .62s cubic-bezier(.22,1.25,.36,1) both}
+main.a-zoom>*{animation:inZoom .5s cubic-bezier(.22,1.2,.36,1) both}
+main.a-fade>*{animation:inFade .35s ease-out both}
+main.a-r>*:nth-child(2),main.a-l>*:nth-child(2),main.a-zoom>*:nth-child(2),main.a-fade>*:nth-child(2){animation-delay:.04s}
+main.a-r>*:nth-child(3),main.a-l>*:nth-child(3),main.a-zoom>*:nth-child(3),main.a-fade>*:nth-child(3){animation-delay:.08s}
+main.a-r>*:nth-child(n+4),main.a-l>*:nth-child(n+4),main.a-zoom>*:nth-child(n+4),main.a-fade>*:nth-child(n+4){animation-delay:.12s}
+.ballfx{position:fixed;z-index:60;width:26px;height:26px;border-radius:50%;pointer-events:none;left:0;top:0;
+  background:radial-gradient(circle at 35% 30%,#ff8a7a,#d32f2f 55%,#7d1010);box-shadow:0 4px 10px rgba(120,0,0,.35)}
+.ballfx::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:0;border-left:2px dashed rgba(255,255,255,.9);transform:translateX(-1px) rotate(25deg)}
+.ballfx.ghost{opacity:.25;filter:blur(1px)}
+.dust{position:fixed;z-index:59;width:44px;height:10px;border-radius:50%;pointer-events:none;background:radial-gradient(rgba(190,150,90,.55),transparent 70%)}
+@media (prefers-reduced-motion: reduce){main[class*="a-"]>*{animation:none!important}body::before{animation:none}}
 </style>
 </head>
 <body>
@@ -149,6 +223,7 @@ table.t td b{font-weight:700}
 <nav class="tabs" id="tabs">
   <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
   <button data-tab="matches"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 5.5c2.5 3.5 2.5 9.5 0 13M16.5 5.5c-2.5 3.5-2.5 9.5 0 13"/></svg>Matches</button>
+  <button data-tab="upcoming"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v3l2 1"/></svg>Upcoming</button>
   <button data-tab="news"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>News</button>
   <button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>More</button>
 </nav>
@@ -156,7 +231,7 @@ table.t td b{font-weight:700}
 
 <script>
 "use strict";
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = {
@@ -248,6 +323,7 @@ function normMatch(m) {
     ground: m.ground?.smallName || m.ground?.name || m.ground?.longName || "",
     town: m.ground?.town?.name || "",
     teams: (m.teams || []).map(t => normTeam(t, m)),
+    intl: true,
     link: m.series && m.slug ? `https://www.espncricinfo.com/series/${m.series.slug}-${m.series.objectId}/${m.slug}-${m.objectId}/live-cricket-score` : "",
     raw: m,
   };
@@ -437,7 +513,7 @@ function matchCard(m) {
   const href = m.seriesId ? `#match/${m.seriesId}/${m.id}` : (m.link || "#");
   const ext = !m.seriesId && m.link ? ` target="_blank" rel="noopener"` : "";
   return `<a class="mcard" href="${esc(href)}"${ext}>
-    <div class="meta">${label}<b>${esc(m.series || "Match")}</b>${meta ? " • " + esc(meta) : ""}</div>
+    <div class="meta">${label}${isIPL(m) ? `<span class="tag">IPL</span>` : ""}<b>${esc(m.series || "Match")}</b>${meta ? " • " + esc(meta) : ""}</div>
     ${m.teams.map(t => teamRow(t, m)).join("")}
     <div class="status st-${m.state}">${esc(status)}</div></a>`;
 }
@@ -449,7 +525,11 @@ function sourceBanner() {
   return "";
 }
 const order = { live: 0, recent: 1, upcoming: 2 };
-function sortMatches(list) { return [...list].sort((a, b) => order[a.state] - order[b.state] || (b.intl ? 1 : 0) - (a.intl ? 1 : 0) || (a.state === "upcoming" ? new Date(a.start) - new Date(b.start) : new Date(b.start) - new Date(a.start))); }
+const isIPL = m => /indian premier league|\bipl\b/i.test(m.series || "");
+const isIndia = m => (m.teams || []).some(t => /^india\b/i.test(t.name || "") && (t.national || m.intl));
+const isTop = m => !!(m.intl || isIPL(m));
+const rank = m => (m.state === "live" && isIndia(m) ? 0 : isIndia(m) ? 1 : isTop(m) ? 2 : 3);
+function sortMatches(list) { return [...list].sort((a, b) => order[a.state] - order[b.state] || rank(a) - rank(b) || (a.state === "upcoming" ? new Date(a.start) - new Date(b.start) : new Date(b.start) - new Date(a.start))); }
 const ago = () => `<div class="upd">Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>`;
 
 /* ---------------- views ---------------- */
@@ -460,12 +540,13 @@ async function viewHome(quiet) {
   if (!quiet) V.innerHTML = `<div class="sec">Matches</div><div class="hscroll"><div class="skel" style="flex:0 0 84%"></div></div><div class="sec">Latest news</div><div class="skel"></div><div class="skel"></div>`;
   const list = await getMatches();
   const ms = sortMatches(list);
-  const featured = ms.filter(m => m.state !== "upcoming").slice(0, 10);
-  const up = ms.filter(m => m.state === "upcoming").slice(0, 6);
+  const top = ms.filter(m => m.state !== "upcoming" && isTop(m));
+  const liveTop = top.filter(m => m.state === "live"), doneTop = top.filter(m => m.state === "recent").slice(0, 8);
+  setNav([...liveTop, ...doneTop]);
   V.innerHTML = sourceBanner() +
-    `<div class="sec">Featured matches <a href="#matches">All</a></div>
-     <div class="hscroll">${(featured.length ? featured : ms.slice(0, 8)).map(matchCard).join("") || `<div class="empty">No matches right now</div>`}</div>` +
-    (up.length ? `<div class="sec">Upcoming</div><div class="hscroll">${up.map(matchCard).join("")}</div>` : "") +
+    `<div class="sec">${liveTop.length ? "Live now" : "International & IPL"} <a href="#matches">All matches</a></div>
+     <div class="hscroll">${(liveTop.length ? liveTop : doneTop).map(matchCard).join("") || `<div class="empty" style="flex:1">No international or IPL matches right now. Other matches are under Matches.</div>`}</div>` +
+    (liveTop.length && doneTop.length ? `<div class="sec">Recent results</div><div class="hscroll">${doneTop.map(matchCard).join("")}</div>` : "") +
     `<div class="sec">Latest news <a href="#news">More</a></div><div id="homeNews"><div class="skel"></div></div>` + ago();
   const cachedNews = store.get("cache.news", []);
   const fill = n => { const el = $("#homeNews"); if (el) el.innerHTML = n.length ? n.slice(0, 6).map(newsItem).join("") : `<div class="empty">No news right now.</div>`; };
@@ -478,13 +559,31 @@ async function viewMatches(quiet) {
   if (!quiet) V.innerHTML = `<div class="seg"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
   const list = sortMatches(await getMatches());
   const counts = { live: 0, recent: 0, upcoming: 0 }; list.forEach(m => counts[m.state]++);
-  if (!quiet && !counts[matchSeg]) matchSeg = counts.live ? "live" : counts.recent ? "recent" : "upcoming";
+  if (matchSeg === "upcoming") matchSeg = "live";
+  if (!quiet && !counts[matchSeg]) matchSeg = counts.live ? "live" : "recent";
   const sel = list.filter(m => m.state === matchSeg);
+  setNav(sel);
   const groups = new Map();
   for (const m of sel) { const k = m.series || "Other matches"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); }
-  V.innerHTML = sourceBanner() + `<div class="seg">${["live", "recent", "upcoming"].map(s => `<button class="${s === matchSeg ? "on" : ""}" data-seg="${s}">${s[0].toUpperCase() + s.slice(1)}${counts[s] ? ` (${counts[s]})` : ""}</button>`).join("")}</div>
+  V.innerHTML = sourceBanner() + `<div class="seg">${["live", "recent"].map(s => `<button class="${s === matchSeg ? "on" : ""}" data-seg="${s}">${s[0].toUpperCase() + s.slice(1)}${counts[s] ? ` (${counts[s]})` : ""}</button>`).join("")}</div>
     <div class="list">${[...groups].map(([k, arr]) => `<div class="series">${esc(k)}</div>${arr.map(matchCard).join("")}`).join("") || `<div class="empty">No ${matchSeg} matches</div>`}</div>` + ago();
   V.querySelectorAll("[data-seg]").forEach(b => b.onclick = () => { matchSeg = b.dataset.seg; viewMatches(true); });
+}
+
+let upFilter = "top";
+async function viewUpcoming(quiet) {
+  if (!quiet) V.innerHTML = `<div class="seg"></div><div class="skel"></div><div class="skel"></div>`;
+  const all = sortMatches((await getMatches()).filter(m => m.state === "upcoming")).sort((a, b) => new Date(a.start) - new Date(b.start));
+  const topN = all.filter(isTop).length;
+  if (!quiet && upFilter === "top" && !topN) upFilter = "all";
+  const list = upFilter === "top" ? all.filter(isTop) : all;
+  setNav(list);
+  const day = d => { const x = new Date(d); if (isNaN(x)) return "Date to be confirmed"; const t = new Date(); t.setHours(0, 0, 0, 0); const diff = Math.round((new Date(x).setHours(0, 0, 0, 0) - t) / 864e5);
+    return diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : x.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }); };
+  const groups = new Map(); for (const m of list) { const k = day(m.start); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); }
+  V.innerHTML = sourceBanner() + `<div class="seg"><button data-uf="top" class="${upFilter === "top" ? "on" : ""}">International & IPL (${topN})</button><button data-uf="all" class="${upFilter === "all" ? "on" : ""}">All (${all.length})</button></div>
+    <div class="list">${[...groups].map(([k, arr]) => `<div class="series">${esc(k)}</div>${arr.map(matchCard).join("")}`).join("") || `<div class="empty">No upcoming matches listed yet.</div>`}</div>` + ago();
+  V.querySelectorAll("[data-uf]").forEach(b => b.onclick = () => { upFilter = b.dataset.uf; viewUpcoming(true); });
 }
 
 async function getNews() {
@@ -618,7 +717,7 @@ function headBlock(m) {
 }
 function renderDetail() {
   const m = detail.match;
-  let h = m ? headBlock(m) : "";
+  let h = navStrip() + (m ? headBlock(m) : "");
   if (detailTab === "live") h += liveTab();
   else if (detailTab === "scorecard") h += scoreTab();
   else if (detailTab === "comm") h += commTab();
@@ -810,6 +909,58 @@ function viewMore() {
   $("#clearBtn").onclick = () => { ["cache.matches", "cache.news"].forEach(k => localStorage.removeItem("crease." + k)); toast("Cleared"); };
 }
 
+/* ---------------- match-to-match navigation + motion ---------------- */
+let navList = store.get("navList", []), navDir = 0, prevRoute = null;
+function setNav(list) { navList = list.filter(m => m.seriesId).map(m => ({ s: m.seriesId, id: String(m.id), n: (m.teams || []).map(t => t.short || t.name).join(" v ") })); store.set("navList", navList); }
+function navIndex() { return navList.findIndex(x => x.id === String(route.matchId)); }
+function goMatch(step) {
+  const i = navIndex(), j = i + step;
+  if (i < 0 || j < 0 || j >= navList.length) { nudge(step); return; }
+  navDir = step; const t = navList[j];
+  location.hash = `#match/${t.s}/${t.id}${detailTab ? "/" + detailTab : ""}`;
+}
+function navStrip() {
+  const i = navIndex(); if (i < 0 || navList.length < 2) return "";
+  const p = navList[i - 1], n = navList[i + 1];
+  return `<div class="mnav"><button class="navpill" ${p ? "" : "disabled"} onclick="goMatch(-1)">‹ ${esc(p ? p.n : "")}</button><span class="pos">${i + 1} / ${navList.length}</span><button class="navpill" ${n ? "" : "disabled"} onclick="goMatch(1)">${esc(n ? n.n : "")} ›</button></div>`;
+}
+const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setAnim(cls) { V.classList.remove("a-r", "a-l", "a-zoom", "a-fade"); void V.offsetWidth; V.classList.add(cls); clearTimeout(V._a); V._a = setTimeout(() => V.classList.remove(cls), 900); }
+function playMotion(from, to) {
+  if (reduceMotion()) { navDir = 0; return; }
+  if (to.name === "match" && from && from.name === "match" && from.matchId !== to.matchId && navDir) { setAnim(navDir > 0 ? "a-r" : "a-l"); bowlBall(navDir); }
+  else if (to.name === "match" && (!from || from.name !== "match")) setAnim("a-zoom");
+  else if (!from || from.name !== to.name) setAnim("a-fade");
+  navDir = 0;
+}
+// A delivery: the ball is bowled across the screen, pitches, kicks up dust and carries on, spinning
+function bowlBall(dir) {
+  if (!document.body.animate) return;
+  const W = innerWidth, H = innerHeight, sx = dir > 0 ? W + 40 : -40, ex = dir > 0 ? -60 : W + 60;
+  const px = W * (dir > 0 ? .42 : .58), py = H * .62, sy = H * .28, ey = H * .40;
+  const frames = [
+    { transform: `translate(${sx}px,${sy}px) rotate(0deg) scale(.9)` },
+    { transform: `translate(${(sx + px) / 2}px,${(sy + py) / 2 - 40}px) rotate(${-dir * 300}deg) scale(1)`, offset: .3 },
+    { transform: `translate(${px}px,${py}px) rotate(${-dir * 540}deg) scale(1.25,.8)`, offset: .52 },
+    { transform: `translate(${(px + ex) / 2}px,${(py + ey) / 2 - 70}px) rotate(${-dir * 820}deg) scale(1)`, offset: .78 },
+    { transform: `translate(${ex}px,${ey}px) rotate(${-dir * 1080}deg) scale(.9)` },
+  ];
+  const mk = (cls, delay, op) => { const b = document.createElement("div"); b.className = "ballfx " + cls; document.body.appendChild(b);
+    const a = b.animate(frames, { duration: 720, delay, easing: "cubic-bezier(.3,.1,.3,1)", fill: "both" }); if (op) b.style.opacity = op; a.onfinish = () => b.remove(); };
+  mk("ghost", 70, .18); mk("ghost", 35, .3); mk("", 0);
+  const d = document.createElement("div"); d.className = "dust"; d.style.left = (px - 9) + "px"; d.style.top = (py + 18) + "px"; document.body.appendChild(d);
+  d.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)", offset: .2 }, { opacity: 0, transform: "scale(2.2)" }], { duration: 650, delay: 360, easing: "ease-out", fill: "both" }).onfinish = () => d.remove();
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+function nudge(dir) { if (reduceMotion() || !V.animate) return; V.animate([{ transform: "none" }, { transform: `translateX(${-dir * 18}px)` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3,1.6,.5,1)" }); }
+// swipe left / right on a match to move to the next / previous one
+(() => {
+  let x0 = 0, y0 = 0, t0 = 0, ok = false;
+  addEventListener("touchstart", e => { if (route.name !== "match" || e.touches.length !== 1 || e.target.closest(".hscroll,.chips,.balls,.subtabs,table")) { ok = false; return; } ok = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  addEventListener("touchend", e => { if (!ok) return; ok = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 50 && Date.now() - t0 < 700) goMatch(dx < 0 ? 1 : -1); }, { passive: true });
+})();
+
 /* ---------------- router ---------------- */
 function setSubtabs(tabs, on, cb) {
   const el = $("#subtabs");
@@ -822,7 +973,7 @@ function setSubtabs(tabs, on, cb) {
 function parseHash() {
   const p = (location.hash.slice(1) || "home").split("/");
   if (p[0] === "match") return { name: "match", seriesId: p[1], matchId: p[2], sub: p[3] };
-  return { name: ["home", "matches", "news", "more"].includes(p[0]) ? p[0] : "home" };
+  return { name: ["home", "matches", "upcoming", "news", "more"].includes(p[0]) ? p[0] : "home" };
 }
 async function render(quiet = false) {
   if (busy) return; busy = true;
@@ -830,6 +981,7 @@ async function render(quiet = false) {
   try {
     if (route.name === "home") await viewHome(quiet);
     else if (route.name === "matches") await viewMatches(quiet);
+    else if (route.name === "upcoming") await viewUpcoming(quiet);
     else if (route.name === "news") await viewNews(quiet);
     else if (route.name === "more") viewMore();
     else if (route.name === "match") await viewMatch(route.seriesId, route.matchId, quiet);
@@ -842,8 +994,10 @@ function onRoute() {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   $("#backBtn").hidden = route.name !== "match";
   $("#refreshBtn").hidden = route.name === "more";
-  if (route.name !== "match") { setSubtabs([]); detailTab = ""; $("#title").innerHTML = { home: "Crease <small>Live Cricket</small>", matches: "Matches", news: "News", more: "More" }[route.name]; }
+  if (route.name !== "match") { setSubtabs([]); detailTab = ""; $("#title").innerHTML = { home: "Crease <small>Live Cricket</small>", matches: "Matches", upcoming: "Upcoming", news: "News", more: "More" }[route.name]; }
   window.scrollTo(0, 0);
+  playMotion(prevRoute, route);
+  prevRoute = route;
   render(false);
   schedule();
 }
