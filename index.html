@@ -206,6 +206,21 @@ main.a-r>*:nth-child(n+4),main.a-l>*:nth-child(n+4),main.a-zoom>*:nth-child(n+4)
 .ballfx.ghost{opacity:.25;filter:blur(1px)}
 .dust{position:fixed;z-index:59;width:44px;height:10px;border-radius:50%;pointer-events:none;background:radial-gradient(rgba(190,150,90,.55),transparent 70%)}
 @media (prefers-reduced-motion: reduce){main[class*="a-"]>*{animation:none!important}body::before{animation:none}}
+
+/* India schedule */
+.sch{margin:12px 0;padding:12px 14px;border-radius:20px;background:var(--glass,var(--card));border:1px solid var(--glass-brd,var(--line));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.sch header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:6px}
+.sch h3{font-size:15px;margin:0}.sch header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.sch-chip{flex:none;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.sch-chip.c{background:rgba(14,138,87,.16);color:var(--green2)}.sch-chip.d{background:rgba(60,120,220,.16);color:#3a78d8}.sch-chip.t{background:rgba(240,160,30,.2);color:#c77d0a}
+.sch-m{display:grid;grid-template-columns:104px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;align-items:center}
+.sch-m .dt{font-weight:600}.sch-m .mm{display:flex;flex-direction:column}.sch-m .mm span{color:var(--muted);font-size:11.5px}.sch-m .lf{font-size:11px;color:var(--green2);font-weight:600}
+.sch-m.past{opacity:.5}
+.sch-note{font-size:12px;color:var(--muted);padding-top:2px}
+.sch-next{margin:6px 0;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(14,138,87,.9),rgba(8,90,60,.9));color:#fff}
+.sch-next .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.sch-next .v{font-size:17px;font-weight:700;margin-top:3px}.sch-next .s{font-size:12.5px;opacity:.9;margin-top:2px}.sch-next .n{font-size:12px;font-weight:700;margin-top:6px}
+.sch-foot{font-size:11.5px;color:var(--muted);padding:6px 4px 18px}
+nav.tabs button{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -224,6 +239,7 @@ main.a-r>*:nth-child(n+4),main.a-l>*:nth-child(n+4),main.a-zoom>*:nth-child(n+4)
   <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
   <button data-tab="matches"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 5.5c2.5 3.5 2.5 9.5 0 13M16.5 5.5c-2.5 3.5-2.5 9.5 0 13"/></svg>Matches</button>
   <button data-tab="upcoming"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v3l2 1"/></svg>Upcoming</button>
+  <button data-tab="india"><svg viewBox="0 0 24 24"><path d="M5 4v17"/><path d="M5 5h13l-2.5 4L18 13H5"/></svg>India</button>
   <button data-tab="news"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>News</button>
   <button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>More</button>
 </nav>
@@ -231,7 +247,7 @@ main.a-r>*:nth-child(n+4),main.a-l>*:nth-child(n+4),main.a-zoom>*:nth-child(n+4)
 
 <script>
 "use strict";
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = {
@@ -570,20 +586,48 @@ async function viewMatches(quiet) {
   V.querySelectorAll("[data-seg]").forEach(b => b.onclick = () => { matchSeg = b.dataset.seg; viewMatches(true); });
 }
 
-let upFilter = "top";
 async function viewUpcoming(quiet) {
-  if (!quiet) V.innerHTML = `<div class="seg"></div><div class="skel"></div><div class="skel"></div>`;
-  const all = sortMatches((await getMatches()).filter(m => m.state === "upcoming")).sort((a, b) => new Date(a.start) - new Date(b.start));
-  const topN = all.filter(isTop).length;
-  if (!quiet && upFilter === "top" && !topN) upFilter = "all";
-  const list = upFilter === "top" ? all.filter(isTop) : all;
+  if (!quiet) V.innerHTML = `<div class="skel"></div><div class="skel"></div>`;
+  const list = (await getMatches()).filter(m => m.state === "upcoming" && isIndia(m)).sort((a, b) => new Date(a.start) - new Date(b.start));
   setNav(list);
   const day = d => { const x = new Date(d); if (isNaN(x)) return "Date to be confirmed"; const t = new Date(); t.setHours(0, 0, 0, 0); const diff = Math.round((new Date(x).setHours(0, 0, 0, 0) - t) / 864e5);
     return diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : x.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }); };
   const groups = new Map(); for (const m of list) { const k = day(m.start); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); }
-  V.innerHTML = sourceBanner() + `<div class="seg"><button data-uf="top" class="${upFilter === "top" ? "on" : ""}">International & IPL (${topN})</button><button data-uf="all" class="${upFilter === "all" ? "on" : ""}">All (${all.length})</button></div>
-    <div class="list">${[...groups].map(([k, arr]) => `<div class="series">${esc(k)}</div>${arr.map(matchCard).join("")}`).join("") || `<div class="empty">No upcoming matches listed yet.</div>`}</div>` + ago();
-  V.querySelectorAll("[data-uf]").forEach(b => b.onclick = () => { upFilter = b.dataset.uf; viewUpcoming(true); });
+  V.innerHTML = sourceBanner() + `<div class="series">India – upcoming</div>
+    <div class="list">${[...groups].map(([k, arr]) => `<div class="series">${esc(k)}</div>${arr.map(matchCard).join("")}`).join("") || `<div class="empty">No India match is listed in the live feed yet.<br><a href="#india" style="color:var(--green2);font-weight:600">See the full India schedule →</a></div>`}</div>` + ago();
+}
+
+/* ---- India schedule (maintained by hand; update SCHED_ASOF and SCHED when dates change) ---- */
+const SCHED_ASOF = "13 Dec 2026";
+const SCHED = [
+  { vs: "Sri Lanka", name: "Sri Lanka tour of India", fmt: "3 ODI + 3 T20I", when: "13 – 27 Dec 2026", st: "c", m: [
+    ["2026-12-13", "1st ODI", "Arun Jaitley Stadium, Delhi"], ["2026-12-16", "2nd ODI", "M. Chinnaswamy Stadium, Bengaluru"], ["2026-12-19", "3rd ODI", "Narendra Modi Stadium, Ahmedabad"],
+    ["2026-12-22", "1st T20I", "Niranjan Shah Stadium, Rajkot"], ["2026-12-24", "2nd T20I", "Barabati Stadium, Cuttack"], ["2026-12-27", "3rd T20I", "MCA Stadium, Pune"]] },
+  { vs: "Zimbabwe", name: "Zimbabwe tour of India", fmt: "3 ODI", when: "3 – 9 Jan 2027", st: "c", m: [
+    ["2027-01-03", "1st ODI", "Eden Gardens, Kolkata"], ["2027-01-06", "2nd ODI", "Rajiv Gandhi Stadium, Hyderabad"], ["2027-01-09", "3rd ODI", "Wankhede Stadium, Mumbai"]] },
+  { vs: "Australia", name: "Border-Gavaskar Trophy – Australia in India", fmt: "5 Tests (WTC)", when: "21 Jan – 3 Mar 2027", st: "c", m: [
+    ["2027-01-21", "1st Test (21–25 Jan)", "VCA Stadium, Nagpur"], ["2027-01-29", "2nd Test (29 Jan–2 Feb)", "MA Chidambaram Stadium, Chennai"], ["2027-02-11", "3rd Test (11–15 Feb)", "ACA Stadium, Guwahati"],
+    ["2027-02-19", "4th Test (19–23 Feb)", "JSCA Stadium, Ranchi"], ["2027-02-27", "5th Test (27 Feb–3 Mar)", "Narendra Modi Stadium, Ahmedabad"]] },
+  { name: "IPL 2027", fmt: "74 matches", when: "about 10 Mar – 15 May 2027", st: "t", note: "BCCI's secretary says it will try to run the league in this window. Final dates come after talks with broadcasters and franchises." },
+  { name: "ICC World Test Championship final", fmt: "Test", when: "from 9 Jun 2027", st: "t", note: "Only if India finish in the top two of the 2025–27 table; the Australia series decides it." },
+  { name: "India in the West Indies", fmt: "Tests, ODIs and T20Is", when: "Jul – Aug 2027 (expected)", st: "t", note: "Listed in the 2027 calendar, but no dates or venues have been announced." },
+  { name: "ICC Men's ODI World Cup 2027", fmt: "ODI", when: "Oct – Nov 2027", st: "t", note: "Hosted by South Africa, Zimbabwe and Namibia. India's group and match dates are not in my sources yet." },
+  { name: "India tour of South Africa", fmt: "multi-format", when: "after the World Cup (expected)", st: "t", note: "Expected to follow the World Cup; the tour is not finalised." },
+  { name: "England Test series in India", fmt: "Tests", when: "early 2028", st: "d", note: "Reported as a confirmed commitment; match dates are not out." },
+];
+function viewIndia() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const fmtD = d => new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const left = d => { const n = Math.round((new Date(d + "T00:00:00") - today) / 864e5); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n < 0 ? "" : `in ${n} days`; };
+  const chip = st => st === "c" ? `<span class="sch-chip c">Dates confirmed</span>` : st === "d" ? `<span class="sch-chip d">Confirmed · dates TBA</span>` : `<span class="sch-chip t">Tentative</span>`;
+  let next = null;
+  for (const t of SCHED) for (const m of t.m || []) if (!next && new Date(m[0] + "T00:00:00") >= today) next = { t, m };
+  const nextCard = next ? `<div class="sch-next"><div class="k">Next up</div><div class="v">India v ${esc(next.t.vs)} · ${esc(next.m[1])}</div><div class="s">${fmtD(next.m[0])} · ${esc(next.m[2])}</div><div class="n">${left(next.m[0])}</div></div>` : "";
+  V.innerHTML = `<div class="series">India men – schedule</div>${nextCard}
+    ${SCHED.map(t => `<section class="sch"><header><div><h3>${esc(t.name)}</h3><p>${esc(t.fmt)} · ${esc(t.when)}</p></div>${chip(t.st)}</header>
+      ${(t.m || []).map(m => { const past = new Date(m[0] + "T00:00:00") < today; return `<div class="sch-m${past ? " past" : ""}"><div class="dt">${fmtD(m[0])}</div><div class="mm"><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div><div class="lf">${left(m[0])}</div></div>`; }).join("")}
+      ${t.note ? `<div class="sch-note">${esc(t.note)}</div>` : ""}</section>`).join("")}
+    <div class="sch-foot">Checked ${SCHED_ASOF} against BCCI's published 2026–27 home season and press reports. Tentative items can change. Match start times are on each match page once the live feed lists the game.</div>`;
 }
 
 async function getNews() {
@@ -973,7 +1017,7 @@ function setSubtabs(tabs, on, cb) {
 function parseHash() {
   const p = (location.hash.slice(1) || "home").split("/");
   if (p[0] === "match") return { name: "match", seriesId: p[1], matchId: p[2], sub: p[3] };
-  return { name: ["home", "matches", "upcoming", "news", "more"].includes(p[0]) ? p[0] : "home" };
+  return { name: ["home", "matches", "upcoming", "india", "news", "more"].includes(p[0]) ? p[0] : "home" };
 }
 async function render(quiet = false) {
   if (busy) return; busy = true;
@@ -982,6 +1026,7 @@ async function render(quiet = false) {
     if (route.name === "home") await viewHome(quiet);
     else if (route.name === "matches") await viewMatches(quiet);
     else if (route.name === "upcoming") await viewUpcoming(quiet);
+    else if (route.name === "india") viewIndia();
     else if (route.name === "news") await viewNews(quiet);
     else if (route.name === "more") viewMore();
     else if (route.name === "match") await viewMatch(route.seriesId, route.matchId, quiet);
@@ -994,7 +1039,7 @@ function onRoute() {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   $("#backBtn").hidden = route.name !== "match";
   $("#refreshBtn").hidden = route.name === "more";
-  if (route.name !== "match") { setSubtabs([]); detailTab = ""; $("#title").innerHTML = { home: "Crease <small>Live Cricket</small>", matches: "Matches", upcoming: "Upcoming", news: "News", more: "More" }[route.name]; }
+  if (route.name !== "match") { setSubtabs([]); detailTab = ""; $("#title").innerHTML = { home: "Crease <small>Live Cricket</small>", matches: "Matches", upcoming: "India – Upcoming", india: "India Schedule", news: "News", more: "More" }[route.name]; }
   window.scrollTo(0, 0);
   playMotion(prevRoute, route);
   prevRoute = route;
